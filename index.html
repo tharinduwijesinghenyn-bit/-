@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>සුබ අලුත් අවුරුද්දක් වේවා!</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --gold: #f5c518;
+    --orange: #ff6b1a;
+    --sky-top: #1a0533;
+  }
+
+  html {
+    height: 100%;
+    /* prevent bounce scroll on iOS */
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+  }
+
+  body {
+    width: 100vw;
+    height: 100dvh; /* dynamic viewport height for mobile */
+    overflow: hidden;
+    font-family: 'Noto Sans Sinhala', sans-serif;
+    background: var(--sky-top);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ── SKY ── */
+  .sky {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 115%,
+      #ff9d5c 0%, #ff6b1a 18%, #c0183a 38%, #6b0a6e 58%, #1a0533 100%);
+    animation: skyReveal 3s ease-out forwards;
+    z-index: 0;
+  }
+  @keyframes skyReveal { from{opacity:0} to{opacity:1} }
+
+  /* ── STARS ── */
+  .stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff; opacity: 0;
+    animation: twinkle var(--d,2s) var(--delay,0s) ease-in-out infinite alternate,
+               starFade 5s 3.5s forwards;
+  }
+  @keyframes twinkle { to { opacity: var(--max-op,.9); transform: scale(1.4); } }
+  @keyframes starFade { to { opacity: 0; } }
+
+  /* ── MOON ── */
+  .moon-wrap {
+    position: fixed; top: 5%; left: 8%;
+    z-index: 2;
+    animation: moonRise 2.5s 0.3s cubic-bezier(.22,1,.36,1) both,
+               moonFade 2s 4.5s forwards;
+  }
+  @keyframes moonRise {
+    from { transform: translateY(100px) scale(0.3); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes moonFade { to { opacity: 0; transform: translateY(-60px) scale(0.4); } }
+
+  .moon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fffbe8, #ffe97a 55%, #d4a800);
+    box-shadow: 0 0 30px 12px rgba(255,230,80,0.35), 0 0 70px 30px rgba(255,200,20,0.15);
+    position: relative;
+  }
+  .moon::before {
+    content: ''; position: absolute;
+    top: 9px; left: 13px; width: 13px; height: 10px;
+    border-radius: 50%; background: rgba(0,0,0,0.07);
+  }
+  .moon::after {
+    content: ''; position: absolute;
+    top: 26px; left: 30px; width: 8px; height: 6px;
+    border-radius: 50%; background: rgba(0,0,0,0.06);
+  }
+  .moon-ray {
+    position: absolute; top: 50%; left: 50%;
+    width: 2px; height: 28px;
+    background: linear-gradient(to top, rgba(255,230,80,0.5), transparent);
+    transform-origin: bottom center; border-radius: 2px;
+    animation: moonGlow 2s 1s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow { to { opacity: 0.3; height: 40px; } }
+
+  /* ── SUN ── */
+  .sun-wrap {
+    position: fixed; bottom: -40px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    animation: sunRise 2.8s 3.8s cubic-bezier(.17,.67,.35,1.2) both;
+  }
+  @keyframes sunRise {
+    from { transform: translateX(-50%) translateY(180px) scale(0.4); opacity: 0; }
+    to   { transform: translateX(-50%) translateY(-10px) scale(1); opacity: 1; }
+  }
+  .sun {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, #fff7a0, #ffd700 40%, #ff8c00 80%, #e05000);
+    box-shadow:
+      0 0 0 12px rgba(255,200,0,0.18),
+      0 0 0 28px rgba(255,160,0,0.10),
+      0 0 60px 30px rgba(255,130,0,0.30),
+      0 0 130px 60px rgba(255,80,0,0.18);
+    position: relative;
+  }
+  .sun-rays {
+    position: absolute; top: 50%; left: 50%;
+    width: 0; height: 0;
+    animation: spinSlow 12s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  .sun-ray {
+    position: absolute; width: 5px;
+    background: linear-gradient(to top, rgba(255,220,0,0.8), transparent);
+    border-radius: 3px; transform-origin: bottom center;
+    bottom: 0; left: -2.5px;
+    animation: rayPulse 2s ease-in-out infinite alternate;
+  }
+  @keyframes rayPulse { to { opacity: 0.5; } }
+
+  /* ── HORIZON ── */
+  .horizon {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 160px;
+    background: linear-gradient(to top, rgba(255,120,20,0.6), transparent);
+    z-index: 2; opacity: 0;
+    animation: horizonGlow 3s 4s forwards;
+  }
+  @keyframes horizonGlow { to { opacity: 1; } }
+
+  /* ── SPARKLES ── */
+  .sparkle {
+    position: fixed; pointer-events: none; z-index: 10;
+    font-size: 1rem; opacity: 0;
+    animation: sparkleFly var(--d,3s) var(--delay,0s) ease-in-out infinite;
+  }
+  @keyframes sparkleFly {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.3) rotate(360deg); }
+  }
+
+  /* ── PETALS ── */
+  .petal {
+    position: fixed; pointer-events: none; z-index: 5;
+    font-size: var(--fs, 1.2rem); opacity: 0;
+    animation: petalFloat var(--d,6s) var(--delay,0s) ease-in-out infinite;
+  }
+  @keyframes petalFloat {
+    0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(-20vh) rotate(var(--rot,540deg)); }
+  }
+
+  /* ── CARD ── */
+  .card {
+    position: relative; z-index: 20;
+    width: calc(100vw - 32px);
+    max-width: 420px;
+    /* Safe area insets for notch/island phones */
+    margin: env(safe-area-inset-top, 16px) auto env(safe-area-inset-bottom, 16px);
+    padding: 32px 24px 30px;
+    border-radius: 24px;
+    text-align: center;
+    background: rgba(15,5,30,0.60);
+    backdrop-filter: blur(20px) saturate(1.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    border: 1.5px solid rgba(255,210,60,0.28);
+    box-shadow:
+      0 0 0 1px rgba(255,180,0,0.08),
+      0 24px 60px rgba(0,0,0,0.55),
+      inset 0 1px 0 rgba(255,220,80,0.15);
+    animation: cardIn 1.2s 1s cubic-bezier(.22,1,.36,1) both;
+    /* prevent card from being hidden behind nav bars */
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(36px) scale(0.93); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* shimmer top line */
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%;
+    height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #ffd700, #ff8c00, #ffd700, transparent);
+    background-size: 200% 100%;
+    animation: shimmer 3s 2s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% 0; } }
+
+  .emoji-row {
+    font-size: 2rem; margin-bottom: 14px; letter-spacing: 5px;
+    animation: emojiPop 0.8s 1.8s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes emojiPop {
+    from { opacity: 0; transform: scale(0.3); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .title-si {
+    font-size: clamp(1.25rem, 6vw, 1.9rem);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    line-height: 1.4;
+    text-shadow: 0 0 20px rgba(255,200,0,0.7), 0 2px 8px rgba(0,0,0,0.4);
+    animation: fadeUp 1s 2.2s both;
+    margin-bottom: 5px;
+  }
+
+  .subtitle {
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: rgba(255,220,140,0.6);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: fadeUp 1s 2.5s both;
+    margin-bottom: 22px;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 auto 22px;
+    animation: fadeUp 1s 2.7s both;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,180,0,0.5), transparent); }
+  .divider-icon { font-size: 1rem; }
+
+  .wish {
+    font-size: clamp(1rem, 5vw, 1.35rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.6;
+    text-shadow: 0 0 28px rgba(255,150,0,0.9), 0 0 55px rgba(255,100,0,0.4);
+    animation: fadeUp 1s 3s both, wishGlow 2.5s 4.5s ease-in-out infinite alternate;
+    padding: 0 4px;
+  }
+  @keyframes wishGlow {
+    to { text-shadow: 0 0 40px rgba(255,200,0,1), 0 0 80px rgba(255,120,0,0.7); }
+  }
+
+  /* tap-to-replay hint */
+  .hint {
+    margin-top: 20px;
+    font-size: 0.65rem;
+    color: rgba(255,200,100,0.4);
+    letter-spacing: 2px;
+    animation: fadeUp 1s 5s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+
+<!-- MOON -->
+<div class="moon-wrap">
+  <div class="moon">
+    <div class="moon-ray" style="transform:rotate(0deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(45deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(90deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(135deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(180deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(225deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(270deg) translateY(-50px)"></div>
+    <div class="moon-ray" style="transform:rotate(315deg) translateY(-50px)"></div>
+  </div>
+</div>
+
+<!-- SUN -->
+<div class="sun-wrap">
+  <div class="sun">
+    <div class="sun-rays" id="sunRays"></div>
+  </div>
+</div>
+
+<div class="horizon"></div>
+<div id="sparkles"></div>
+<div id="petals"></div>
+
+<!-- CARD -->
+<div class="card">
+  <div class="emoji-row">🌸 🌞 🌙</div>
+  <div class="title-si">සිංහල හා හින්දු<br>අලුත් අවුරුද්ද</div>
+  <div class="subtitle">Sinhala &amp; Tamil New Year · 2026</div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="quote">
+    <div class="quote-line">අපේ ජීවිතය කියන්නේ <em>One Way</em> එකක්.</div>
+    <div class="quote-line">අපිට ආපස්ස බලන්න පුළුවන් වුනත්,<br>ආපස්සට යන්න <em>බෑ</em>.</div>
+    <div class="quote-line">ඉතින් ජීවිතේ කිසි <em>වැදගත් දෙයක්</em><br>අත් ඇරගන්න <em>එපා</em>.</div>
+    <div class="quote-line">ඔයාට ජීවිතේ <em>සතුටෙන් ගත කරන්න</em><br>පුළුවන් 🙏</div>
+  </div>
+
+  <div class="divider2">
+    <div class="divider-line"></div>
+    <div class="divider-icon">🌸</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="wish">🙏 සාමය සතුට පිරි<br>සුභ අලුත් අවුරුද්දක්<br>වේවා! 🙏</div>
+
+  <div class="hint">✦ තරිඳු විජේසිංහ ✦</div>
+</div>
+
+<script>
+// ── STARS ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 1;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*65}%; left:${Math.random()*100}%;
+    --d:${1.5+Math.random()*2}s;
+    --delay:${Math.random()*3}s;
+    --max-op:${0.4+Math.random()*0.6};
+  `;
+  starsEl.appendChild(s);
+}
+
+// ── SUN RAYS ──
+const raysEl = document.getElementById('sunRays');
+for (let i = 0; i < 14; i++) {
+  const r = document.createElement('div');
+  r.className = 'sun-ray';
+  const angle = (i / 14) * 360;
+  const len = 50 + Math.random() * 35;
+  r.style.cssText = `
+    transform: rotate(${angle}deg) translateY(-${55 + len/2}px);
+    height: ${len}px;
+    opacity: ${0.5 + Math.random()*0.5};
+    animation-delay: ${Math.random()*2}s;
+  `;
+  raysEl.appendChild(r);
+}
+
+// ── SPARKLES ──
+const sparkleEmojis = ['✨','⭐','🌟','💫','✦','🌼'];
+const sparklesEl = document.getElementById('sparkles');
+for (let i = 0; i < 16; i++) {
+  const sp = document.createElement('div');
+  sp.className = 'sparkle';
+  sp.textContent = sparkleEmojis[Math.floor(Math.random()*sparkleEmojis.length)];
+  sp.style.cssText = `
+    top:${20+Math.random()*70}%; left:${Math.random()*100}%;
+    --d:${2+Math.random()*3}s;
+    --delay:${4+Math.random()*6}s;
+  `;
+  sparklesEl.appendChild(sp);
+}
+
+// ── PETALS ──
+const petalEmojis = ['🌸','🌺','🌼','🪷'];
+const petalsEl = document.getElementById('petals');
+for (let i = 0; i < 10; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalEmojis[Math.floor(Math.random()*petalEmojis.length)];
+  const rot = (Math.random()>.5?1:-1)*(360+Math.random()*360);
+  p.style.cssText = `
+    left:${Math.random()*100}%;
+    --d:${5+Math.random()*6}s;
+    --delay:${5+Math.random()*7}s;
+    --fs:${0.9+Math.random()*0.7}rem;
+    --rot:${rot}deg;
+  `;
+  petalsEl.appendChild(p);
+}
+
+// ── TAP TO REPLAY ──
+document.querySelector('.card').addEventListener('click', () => {
+  location.reload();
+});
+</script>
+</body>
+</html>
